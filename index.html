@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonStudy</title>
+
+<!-- CSS: design only, no JavaScript -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  html, body { width: 100%; min-height: 100%; }
+  body { background: #0b1026; color: #fff; min-height: 100vh; padding: 3vw; font-size: 20px; }
+  h1 { text-align: center; font-size: 48px; margin-bottom: 20px; }
+  h2 { font-size: 34px; margin-bottom: 20px; }
+
+  /* ---- Page switching (no JavaScript) ----
+     Every page is hidden. The page whose link was clicked (:target) is shown.
+     When nothing is clicked yet, the intro page is shown. */
+  .page { display: none; width: 100%; }
+  #intro { display: block; }
+  .page:target { display: block; }
+  body:has(.page:target) #intro:not(:target) { display: none; }
+
+  .card { background: #1a2347; border-radius: 20px; padding: 40px; margin-bottom: 24px; width: 100%; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .center { text-align: center; }
+  a.btn { display: inline-block; background: #4361ee; color: #fff; text-decoration: none; padding: 20px 50px; border-radius: 14px; font-size: 28px; font-weight: bold; }
+  a.btn:hover { background: #5a75ff; }
+
+  /* ---- Intro page ---- */
+  .tagline { text-align: center; color: #ffd166; font-size: 26px; margin-bottom: 30px; }
+  .intro-text { text-align: center; font-size: 24px; line-height: 1.6; margin-bottom: 30px; }
+  .feature { text-align: center; font-size: 24px; }
+  .intro-btn { text-align: center; margin-top: 30px; }
+
+  /* ---- Login page (styles only; the form content is unchanged) ---- */
+  #login fieldset { background: #1a2347; border: 3px solid #4361ee; border-radius: 20px; padding: 40px; max-width: 900px; margin: auto; }
+  #login form { font-size: 22px; }
+  #login h1 { color: #ffd166; }
+  #login h2 { color: #fff; }
+  #login input { font-size: 18px; padding: 10px; border-radius: 8px; border: 0; }
+  #login input[type=text], #login input[type=number], #login input[type=date], #login input[type=email] { width: 100%; }
+  #login input[type=checkbox] { width: 20px; height: 20px; margin: 6px 6px 6px 14px; }
+  #login button { background: #4361ee; color: #fff; border: 0; padding: 14px 40px; border-radius: 10px; font-size: 22px; cursor: pointer; margin: 6px 0; }
+  #login button[type=reset] { background: #c1121f; }
+
+  /* ---- App pages ---- */
+  a.menu { display: block; text-align: center; font-size: 30px; padding: 60px 20px; color: #fff; text-decoration: none; }
+  a.menu:hover { background: #2c3a7a; }
+  a.back { display: inline-block; background: #444; color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 10px; margin-bottom: 20px; font-size: 20px; }
+  .stat { text-align: center; font-size: 24px; }
+  .stat b { display: block; font-size: 56px; color: #ffd166; }
+  .big { font-size: 120px; text-align: center; }
+  .apppage textarea, .apppage input[type=text] { width: 100%; padding: 16px; border-radius: 12px; border: 0; font-size: 22px; margin-bottom: 14px; }
+  .apppage textarea { height: 40vh; }
+  .apppage input[type=file] { font-size: 20px; }
+  label.task { display: block; background: #243062; padding: 18px; border-radius: 12px; margin-bottom: 12px; font-size: 24px; }
+  label.task input { margin-right: 12px; width: 22px; height: 22px; }
+  input:checked + span { text-decoration: line-through; opacity: 0.6; }
+
+  /* ---- Pomodoro ---- */
+  #pomodoro input[type=radio] { display: none; }
+  .tabs { text-align: center; margin: 20px 0; }
+  .tabs label { display: inline-block; background: #243062; padding: 16px 36px; border-radius: 12px; margin: 6px; cursor: pointer; font-size: 24px; }
+  #work:checked  ~ .tabs label[for=work]  { background: #4361ee; }
+  #break:checked ~ .tabs label[for=break] { background: #2a9d8f; }
+  .work-view, .break-view { display: none; }
+  #work:checked  ~ .work-view  { display: block; }
+  #break:checked ~ .break-view { display: block; }
+  .mode { text-align: center; color: #ffd166; font-size: 28px; }
+  .time { font-size: 150px; font-weight: bold; text-align: center; margin: 20px 0; }
+  .time input { width: 2.4em; font-size: inherit; font-weight: inherit; text-align: right; color: #fff; background: #243062; border: 2px solid #4361ee; border-radius: 16px; padding: 0 8px; margin: 0; }
+  #pomodoro button { background: #4361ee; color: #fff; border: 0; padding: 18px 44px; border-radius: 12px; font-size: 26px; cursor: pointer; margin: 8px; }
+  #pomodoro button.reset { background: #c1121f; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .time { font-size: 80px; }
+    h1 { font-size: 34px; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ================= 1. INTRO PAGE (first page when the website opens) ================= -->
+<div class="page" id="intro">
+  <h1>🚀 MOON_STUDY</h1>
+  <p class="tagline">YOUR PERSONAL STUDY COMPANION</p>
+  <div class="card">
+    <p class="intro-text">
+      MoonStudy turns studying into a trip to the Moon. Start a Pomodoro session,
+      stay focused, take your breaks to refuel the rocket, and reach the Moon when
+      your session ends. Keep your streak going and organise everything in one place.
+    </p>
+    <div class="grid">
+      <div class="feature">⏱️ Pomodoro Timer</div>
+      <div class="feature">📚 Study Materials</div>
+      <div class="feature">📝 Daily Tasks</div>
+      <div class="feature">🔥 Study Streak</div>
+    </div>
+    <div class="intro-btn">
+      <a class="btn" href="#login">LOGIN/REGISTER</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 2. LOGIN PAGE (your form, content unchanged) ================= -->
+<div class="page" id="login">
+<!-- Login Page- Moonknight Study -->
+
+ <fieldset>
+<h1 style="text-align: center;">MOON_STUDY</h1>
+<p style="text-align: center;">YOUR PERSONAL STUDY COMPANION</p>
+ <form action="#app" method="get" onsubmit="location.hash='app'; return false;">
+    <h2>Enter your Personal Details</h2>
+    Name:
+    <br><input type="text" required placeholder="Enter your name"><br><br>
+    Age:<br>
+    <input type="number" required placeholder="Enter your age"><br><br>
+    Birth Date:<br>
+    <input type="date" required><br><br>
+    Email id:<br>
+    <input type="email" required placeholder="Enter your email"><br><br>
+    Daily study goal:<br>
+    <input type="number" placeholder="Enter hours a day"><br><br>
+    Select your subjects:<br>
+    <input type="checkbox" name="subject">Mathematics
+    <input type="checkbox" name="subject">Digital Principles
+    <input type="checkbox" name="subject">C Programming
+    <input type="checkbox" name="subject">Sofware Development
+    <input type="checkbox" name="subject">Professional Communication
+
+
+    <br><br>
+    <button type="submit">Submit</button><br>
+    <button type="reset">Reset</button><br>
+ </form></fieldset>
+</div>
+
+<!-- ================= 3. INDEX / DASHBOARD (opens after Submit) ================= -->
+<div class="page apppage" id="app">
+  <h1>🚀 MoonStudy</h1>
+  <div class="card">
+    <h2>Dashboard</h2>
+    <div class="grid">
+      <div class="stat">🔥 Streak<b>5</b></div>
+      <div class="stat">🍅 Sessions<b>12</b></div>
+      <div class="stat">✅ Tasks done<b>3</b></div>
+      <div class="stat">📝 Tasks left<b>2</b></div>
+    </div>
+  </div>
+
+  <!-- Each link opens the page whose id is written after the # -->
+  <div class="grid">
+    <a class="card menu" href="#pomodoro">⏱️ Pomodoro</a>
+    <a class="card menu" href="#materials">📚 Study Materials</a>
+    <a class="card menu" href="#tasks">📝 Daily Task</a>
+    <a class="card menu" href="#streak">🔥 Streak</a>
+  </div>
+</div>
+
+<!-- ================= POMODORO PAGE ================= -->
+<div class="page apppage" id="pomodoro">
+  <a class="back" href="#app">← Back</a>
+  <div class="card">
+    <h2 class="center">Pomodoro Timer</h2>
+
+    <!-- The form lets the Reset button return everything to Work session -->
+    <form>
+      <input type="radio" name="session" id="work" checked>
+      <input type="radio" name="session" id="break">
+
+      <div class="tabs">
+        <label for="work">Work Session</label>
+        <label for="break">Break Session</label>
+      </div>
+
+      <div class="work-view">
+        <p class="mode">Work session: focus time (set minutes)</p>
+        <div class="time"><input type="number" name="workmin" value="25" min="1" max="120" step="1" aria-label="Work minutes">:00</div>
+      </div>
+
+      <div class="break-view">
+        <p class="mode">Break session: refuel the rocket 🚀 (set minutes)</p>
+        <div class="time"><input type="number" name="breakmin" value="5" min="1" max="60" step="1" aria-label="Break minutes">:00</div>
+      </div>
+
+      <div class="center">
+        <button type="button">Start</button>
+        <button type="reset" class="reset">Reset</button>
+      </div>
+    </form>
+
+    <p class="center" style="margin-top:20px; font-size:32px">🚀 → → → → 🌙</p>
+  </div>
+</div>
+
+<!-- ================= STUDY MATERIALS PAGE ================= -->
+<div class="page apppage" id="materials">
+  <a class="back" href="#app">← Back</a>
+  <div class="card">
+    <h2>Study Materials</h2>
+    <p style="margin-bottom:12px">Write your notes:</p>
+    <textarea placeholder="Type your study notes here..."></textarea>
+    <p style="margin:12px 0">Upload a book / PDF:</p>
+    <input type="file" accept=".pdf,.txt">
+  </div>
+</div>
+
+<!-- ================= DAILY TASK PAGE ================= -->
+<div class="page apppage" id="tasks">
+  <a class="back" href="#app">← Back</a>
+  <div class="card">
+    <h2>Daily Tasks</h2>
+    <input type="text" placeholder="Write a task...">
+    <!-- Tick the box to mark a task as done (HTML + CSS only) -->
+    <label class="task"><input type="checkbox"><span>Revise Maths chapter 3</span></label>
+    <label class="task"><input type="checkbox"><span>Complete Physics notes</span></label>
+    <label class="task"><input type="checkbox"><span>Practice 10 coding questions</span></label>
+  </div>
+</div>
+
+<!-- ================= STREAK PAGE ================= -->
+<div class="page apppage" id="streak">
+  <a class="back" href="#app">← Back</a>
+  <div class="card center">
+    <h2>Your Streak</h2>
+    <div class="big">🔥 5</div>
+    <p>Finish one Pomodoro session each day to grow your streak.</p>
+  </div>
+</div>
+
+</body>
+</html>
